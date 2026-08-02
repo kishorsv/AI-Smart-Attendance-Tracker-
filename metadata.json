@@ -1,0 +1,6 @@
+{
+  "name": "AI Smart Attendance Tracker",
+  "description": "Enterprise-grade attendance management platform featuring AI analytics, dynamic QR codes, GPS geofencing, facial recognition check-in, and role-based dashboards.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
