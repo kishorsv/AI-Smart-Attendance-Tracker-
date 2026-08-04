@@ -72,14 +72,29 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
 
     // Command rules lookup array
     const commands: CommandMatch[] = [
-      // Attendance & Calendar
+      // Major Tab: Attendance Calendar
       {
-        phrase: 'open attendance',
+        phrase: 'go to calendar',
         actionName: 'Navigated to Attendance Calendar',
         execute: () => onNavigateTab('calendar')
       },
       {
-        phrase: 'show attendance',
+        phrase: 'navigate to calendar',
+        actionName: 'Navigated to Attendance Calendar',
+        execute: () => onNavigateTab('calendar')
+      },
+      {
+        phrase: 'open calendar',
+        actionName: 'Navigated to Attendance Calendar',
+        execute: () => onNavigateTab('calendar')
+      },
+      {
+        phrase: 'show calendar',
+        actionName: 'Navigated to Attendance Calendar',
+        execute: () => onNavigateTab('calendar')
+      },
+      {
+        phrase: 'calendar tab',
         actionName: 'Navigated to Attendance Calendar',
         execute: () => onNavigateTab('calendar')
       },
@@ -94,29 +109,64 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('calendar')
       },
 
-      // Reports & Export
+      // Major Tab: Overview / Dashboard
       {
-        phrase: 'generate report',
-        actionName: 'Opened Reports & Exporter',
-        execute: () => onNavigateTab('reports')
+        phrase: 'go to overview',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
       },
       {
-        phrase: 'open report',
-        actionName: 'Opened Reports & Exporter',
-        execute: () => onNavigateTab('reports')
+        phrase: 'navigate to overview',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
       },
       {
-        phrase: 'export report',
-        actionName: 'Opened Reports & Exporter',
-        execute: () => onNavigateTab('reports')
+        phrase: 'open overview',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
       },
       {
-        phrase: 'download report',
-        actionName: 'Opened Reports & Exporter',
-        execute: () => onNavigateTab('reports')
+        phrase: 'overview tab',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
+      },
+      {
+        phrase: 'go to dashboard',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
+      },
+      {
+        phrase: 'navigate to dashboard',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
+      },
+      {
+        phrase: 'open dashboard',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
+      },
+      {
+        phrase: 'dashboard tab',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
+      },
+      {
+        phrase: 'go home',
+        actionName: 'Navigated to Overview Dashboard',
+        execute: () => onNavigateTab('overview')
       },
 
-      // Timetable & Schedule
+      // Major Tab: Timetable & Schedule
+      {
+        phrase: 'go to timetable',
+        actionName: 'Opened Smart Timetable',
+        execute: () => onNavigateTab('timetable')
+      },
+      {
+        phrase: 'navigate to timetable',
+        actionName: 'Opened Smart Timetable',
+        execute: () => onNavigateTab('timetable')
+      },
       {
         phrase: 'open timetable',
         actionName: 'Opened Smart Timetable',
@@ -128,7 +178,12 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('timetable')
       },
       {
-        phrase: 'schedule',
+        phrase: 'timetable tab',
+        actionName: 'Opened Smart Timetable',
+        execute: () => onNavigateTab('timetable')
+      },
+      {
+        phrase: 'go to schedule',
         actionName: 'Opened Smart Timetable',
         execute: () => onNavigateTab('timetable')
       },
@@ -138,9 +193,24 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('timetable')
       },
 
-      // Fee Management
+      // Major Tab: Fee Management
+      {
+        phrase: 'go to fees',
+        actionName: 'Opened Fee Management',
+        execute: () => onNavigateTab('fees')
+      },
+      {
+        phrase: 'navigate to fees',
+        actionName: 'Opened Fee Management',
+        execute: () => onNavigateTab('fees')
+      },
       {
         phrase: 'open fees',
+        actionName: 'Opened Fee Management',
+        execute: () => onNavigateTab('fees')
+      },
+      {
+        phrase: 'fees tab',
         actionName: 'Opened Fee Management',
         execute: () => onNavigateTab('fees')
       },
@@ -155,21 +225,24 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('fees')
       },
 
-      // Leave Management
+      // Major Tab: Academic Records
       {
-        phrase: 'open leave',
-        actionName: 'Opened Leave Management',
-        execute: () => onNavigateTab('leaves')
+        phrase: 'go to academics',
+        actionName: 'Opened Academic Records',
+        execute: () => onNavigateTab('academics')
       },
       {
-        phrase: 'apply leave',
-        actionName: 'Opened Leave Management',
-        execute: () => onNavigateTab('leaves')
+        phrase: 'navigate to academics',
+        actionName: 'Opened Academic Records',
+        execute: () => onNavigateTab('academics')
       },
-
-      // Academic Records
       {
         phrase: 'open academics',
+        actionName: 'Opened Academic Records',
+        execute: () => onNavigateTab('academics')
+      },
+      {
+        phrase: 'academics tab',
         actionName: 'Opened Academic Records',
         execute: () => onNavigateTab('academics')
       },
@@ -184,9 +257,83 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('academics')
       },
 
-      // Campus Map / Digital Twin
+      // Major Tab: Leave Requests / Management
+      {
+        phrase: 'go to leaves',
+        actionName: 'Opened Leave Management',
+        execute: () => onNavigateTab('leaves')
+      },
+      {
+        phrase: 'navigate to leaves',
+        actionName: 'Opened Leave Management',
+        execute: () => onNavigateTab('leaves')
+      },
+      {
+        phrase: 'open leaves',
+        actionName: 'Opened Leave Management',
+        execute: () => onNavigateTab('leaves')
+      },
+      {
+        phrase: 'leaves tab',
+        actionName: 'Opened Leave Management',
+        execute: () => onNavigateTab('leaves')
+      },
+      {
+        phrase: 'apply leave',
+        actionName: 'Opened Leave Management',
+        execute: () => onNavigateTab('leaves')
+      },
+
+      // Major Tab: Reports & Exporter
+      {
+        phrase: 'go to reports',
+        actionName: 'Opened Reports & Exporter',
+        execute: () => onNavigateTab('reports')
+      },
+      {
+        phrase: 'navigate to reports',
+        actionName: 'Opened Reports & Exporter',
+        execute: () => onNavigateTab('reports')
+      },
+      {
+        phrase: 'open reports',
+        actionName: 'Opened Reports & Exporter',
+        execute: () => onNavigateTab('reports')
+      },
+      {
+        phrase: 'reports tab',
+        actionName: 'Opened Reports & Exporter',
+        execute: () => onNavigateTab('reports')
+      },
+      {
+        phrase: 'generate report',
+        actionName: 'Opened Reports & Exporter',
+        execute: () => onNavigateTab('reports')
+      },
+      {
+        phrase: 'export report',
+        actionName: 'Opened Reports & Exporter',
+        execute: () => onNavigateTab('reports')
+      },
+
+      // Major Tab: Campus Digital Twin / Map
+      {
+        phrase: 'go to campus map',
+        actionName: 'Opened Campus Digital Twin',
+        execute: () => onNavigateTab('campus-map')
+      },
+      {
+        phrase: 'navigate to campus map',
+        actionName: 'Opened Campus Digital Twin',
+        execute: () => onNavigateTab('campus-map')
+      },
       {
         phrase: 'open campus map',
+        actionName: 'Opened Campus Digital Twin',
+        execute: () => onNavigateTab('campus-map')
+      },
+      {
+        phrase: 'campus map tab',
         actionName: 'Opened Campus Digital Twin',
         execute: () => onNavigateTab('campus-map')
       },
@@ -196,9 +343,24 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('campus-map')
       },
 
-      // Security Logs
+      // Major Tab: Security & Audit Logs
+      {
+        phrase: 'go to security',
+        actionName: 'Opened Security & Audit Logs',
+        execute: () => onNavigateTab('security')
+      },
+      {
+        phrase: 'navigate to security',
+        actionName: 'Opened Security & Audit Logs',
+        execute: () => onNavigateTab('security')
+      },
       {
         phrase: 'open security',
+        actionName: 'Opened Security & Audit Logs',
+        execute: () => onNavigateTab('security')
+      },
+      {
+        phrase: 'security tab',
         actionName: 'Opened Security & Audit Logs',
         execute: () => onNavigateTab('security')
       },
@@ -208,19 +370,126 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         execute: () => onNavigateTab('security')
       },
 
-      // Overview / Home
+      // Major Tab: Departments
       {
-        phrase: 'open dashboard',
-        actionName: 'Navigated to Overview Dashboard',
-        execute: () => onNavigateTab('overview')
+        phrase: 'go to departments',
+        actionName: 'Opened Departments & Classes',
+        execute: () => onNavigateTab('departments')
       },
       {
-        phrase: 'go home',
-        actionName: 'Navigated to Overview Dashboard',
-        execute: () => onNavigateTab('overview')
+        phrase: 'navigate to departments',
+        actionName: 'Opened Departments & Classes',
+        execute: () => onNavigateTab('departments')
+      },
+      {
+        phrase: 'open departments',
+        actionName: 'Opened Departments & Classes',
+        execute: () => onNavigateTab('departments')
+      },
+      {
+        phrase: 'departments tab',
+        actionName: 'Opened Departments & Classes',
+        execute: () => onNavigateTab('departments')
       },
 
-      // Dynamic QR Modal
+      // Major Tab: Risk Watchlist
+      {
+        phrase: 'go to risk watchlist',
+        actionName: 'Opened High Risk Watchlist',
+        execute: () => onNavigateTab('risk-watchlist')
+      },
+      {
+        phrase: 'navigate to risk watchlist',
+        actionName: 'Opened High Risk Watchlist',
+        execute: () => onNavigateTab('risk-watchlist')
+      },
+      {
+        phrase: 'open risk watchlist',
+        actionName: 'Opened High Risk Watchlist',
+        execute: () => onNavigateTab('risk-watchlist')
+      },
+      {
+        phrase: 'risk watchlist tab',
+        actionName: 'Opened High Risk Watchlist',
+        execute: () => onNavigateTab('risk-watchlist')
+      },
+
+      // Major Tab: Attendance Orbit
+      {
+        phrase: 'go to attendance orbit',
+        actionName: 'Opened Attendance Orbit',
+        execute: () => onNavigateTab('attendance-orbit')
+      },
+      {
+        phrase: 'navigate to attendance orbit',
+        actionName: 'Opened Attendance Orbit',
+        execute: () => onNavigateTab('attendance-orbit')
+      },
+      {
+        phrase: 'open attendance orbit',
+        actionName: 'Opened Attendance Orbit',
+        execute: () => onNavigateTab('attendance-orbit')
+      },
+
+      // Major Tab: AI Predictor
+      {
+        phrase: 'go to ai predictor',
+        actionName: 'Opened AI Predictor',
+        execute: () => onNavigateTab('ai-predict')
+      },
+      {
+        phrase: 'navigate to ai predictor',
+        actionName: 'Opened AI Predictor',
+        execute: () => onNavigateTab('ai-predict')
+      },
+      {
+        phrase: 'open ai predictor',
+        actionName: 'Opened AI Predictor',
+        execute: () => onNavigateTab('ai-predict')
+      },
+
+      // Major Tab: AI Class/Campus Analytics
+      {
+        phrase: 'go to ai analytics',
+        actionName: 'Opened AI Analytics',
+        execute: () => onNavigateTab('ai-analytics')
+      },
+      {
+        phrase: 'navigate to ai analytics',
+        actionName: 'Opened AI Analytics',
+        execute: () => onNavigateTab('ai-analytics')
+      },
+      {
+        phrase: 'open ai analytics',
+        actionName: 'Opened AI Analytics',
+        execute: () => onNavigateTab('ai-analytics')
+      },
+
+      // Major Tab: Badges & Gamification
+      {
+        phrase: 'go to badges',
+        actionName: 'Opened Badges & Streaks',
+        execute: () => onNavigateTab('gamification')
+      },
+      {
+        phrase: 'go to streaks',
+        actionName: 'Opened Badges & Streaks',
+        execute: () => onNavigateTab('gamification')
+      },
+
+      // Major Tab: Mark Attendance
+      {
+        phrase: 'go to mark attendance',
+        actionName: 'Opened Mark Attendance',
+        execute: () => onNavigateTab('mark')
+      },
+      {
+        phrase: 'mark attendance tab',
+        actionName: 'Opened Mark Attendance',
+        execute: () => onNavigateTab('mark')
+      },
+
+      // Interactive Modals & Tools
       {
         phrase: 'open qr',
         actionName: 'Launched Dynamic QR Modal',
@@ -236,8 +505,6 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         actionName: 'Launched Dynamic QR Modal',
         execute: () => onOpenModal('qr')
       },
-
-      // Geofence Modal
       {
         phrase: 'open geofence',
         actionName: 'Launched GPS Geofence Modal',
@@ -248,8 +515,6 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         actionName: 'Launched GPS Geofence Modal',
         execute: () => onOpenModal('geo')
       },
-
-      // Facial Recognition
       {
         phrase: 'face recognition',
         actionName: 'Launched Facial Scanner',
@@ -260,8 +525,6 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         actionName: 'Launched Facial Scanner',
         execute: () => onOpenModal('face')
       },
-
-      // AI Chat
       {
         phrase: 'open ai',
         actionName: 'Opened AQVINIX AI Assistant',
@@ -277,8 +540,6 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
         actionName: 'Opened AQVINIX AI Assistant',
         execute: () => onOpenModal('ai_chat')
       },
-
-      // Settings & Modals
       {
         phrase: 'open settings',
         actionName: 'Opened System Settings',
@@ -550,15 +811,19 @@ export const GlobalVoiceListener: React.FC<GlobalVoiceListenerProps> = ({
 
             <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
               <div className="p-3 rounded-2xl bg-[#020203] border border-zinc-800 space-y-1">
-                <div className="text-amber-400 font-bold">Navigation Commands</div>
+                <div className="text-amber-400 font-bold">Direct Tab Navigation Commands</div>
                 <div className="text-zinc-400 text-[11px] space-y-0.5">
-                  <div>• "Open Attendance" / "Show Attendance"</div>
-                  <div>• "Generate Report" / "Export Report"</div>
-                  <div>• "Open Timetable" / "Schedule"</div>
-                  <div>• "Open Fees" / "Pay Fees"</div>
-                  <div>• "Open Leave" / "Apply Leave"</div>
-                  <div>• "Open Academics" / "Show Marks"</div>
-                  <div>• "Open Campus Map" / "Digital Twin"</div>
+                  <div>• "Go to calendar" / "Open calendar"</div>
+                  <div>• "Go to timetable" / "Open timetable"</div>
+                  <div>• "Go to fees" / "Open fees"</div>
+                  <div>• "Go to academics" / "Open academics"</div>
+                  <div>• "Go to leaves" / "Open leaves"</div>
+                  <div>• "Go to reports" / "Generate report"</div>
+                  <div>• "Go to campus map" / "Digital twin"</div>
+                  <div>• "Go to security" / "Audit logs"</div>
+                  <div>• "Go to departments" / "Departments tab"</div>
+                  <div>• "Go to risk watchlist" / "Risk list"</div>
+                  <div>• "Go to overview" / "Go home"</div>
                 </div>
               </div>
 
