@@ -208,6 +208,12 @@ export function updateLeaveStatus(leaveId: string, status: 'APPROVED' | 'REJECTE
   localStorage.setItem(KEYS.LEAVES, JSON.stringify(updated));
 }
 
+export function bulkUpdateLeaveStatus(leaveIds: string[], status: 'APPROVED' | 'REJECTED', reviewerNotes?: string) {
+  const leaves = getLeaveRequests();
+  const updated = leaves.map(l => leaveIds.includes(l.id) ? { ...l, status, reviewerNotes: reviewerNotes || 'Bulk processed by course instructor' } : l);
+  localStorage.setItem(KEYS.LEAVES, JSON.stringify(updated));
+}
+
 // Notifications Helpers
 export function getNotifications(): NotificationItem[] {
   try {

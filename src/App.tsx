@@ -65,6 +65,9 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [chimeVolume, setChimeVolume] = useState(0.5);
   const [highUrgencyOnly, setHighUrgencyOnly] = useState(false);
+  const [lowAttendanceEmailAlerts, setLowAttendanceEmailAlerts] = useState<boolean>(() => {
+    return localStorage.getItem('attendx_low_attendance_email_alerts') !== 'false';
+  });
 
   // Modals
   const [qrModalMode, setQrModalMode] = useState<'teacher' | 'student' | null>(null);
@@ -377,6 +380,12 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
         highUrgencyOnly={highUrgencyOnly}
         onToggleHighUrgencyOnly={setHighUrgencyOnly}
+        lowAttendanceEmailAlerts={lowAttendanceEmailAlerts}
+        onToggleLowAttendanceEmailAlerts={(val) => {
+          setLowAttendanceEmailAlerts(val);
+          localStorage.setItem('attendx_low_attendance_email_alerts', String(val));
+        }}
+        userEmail={activeUser?.email}
       />
 
       <AttendXAuthPortal

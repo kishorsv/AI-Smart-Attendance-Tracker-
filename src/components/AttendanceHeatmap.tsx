@@ -509,43 +509,217 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
 
           </div>
 
-          {/* D3 Legend & View Mode Helper */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t border-zinc-800/80 text-xs font-mono text-zinc-500">
-            <div className="flex items-center gap-2">
-              <Info className="w-3.5 h-3.5 text-zinc-400" />
-              <span>
-                Heatmap display: <strong className="text-zinc-300 uppercase">{metricMode === 'percentage' ? 'Attendance Rate %' : 'Total Class Hours'}</strong> ({metricMode === 'percentage' ? '0% to 100%' : '0 to 4+ Hrs/Day'})
-              </span>
+          {/* Persistent Legend Component for Both Metric Modes */}
+          <div className="mt-6 pt-5 border-t border-zinc-800/80 space-y-4">
+            
+            {/* Legend Header */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono">
+              <div className="flex items-center gap-2">
+                <Info className="w-4 h-4 text-amber-400" />
+                <span className="font-bold text-white uppercase tracking-widest text-[11px]">
+                  Heatmap Color Intensity Legend & Scale Reference
+                </span>
+              </div>
+              <div className="text-[11px] text-zinc-400 flex items-center gap-1.5 bg-[#020203] px-3 py-1 rounded-xl border border-zinc-800">
+                <span>Active Metric:</span>
+                <span className={`font-bold uppercase ${metricMode === 'percentage' ? 'text-emerald-400' : 'text-amber-400'}`}>
+                  {metricMode === 'percentage' ? 'Attendance Percentage (%)' : 'Total Hours (Hrs)'}
+                </span>
+              </div>
             </div>
 
-            {/* Intensity Scale Legend */}
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase">{metricMode === 'percentage' ? '0%' : '0h'}</span>
-              <div className="flex items-center gap-1">
-                <span className="w-3 h-3 rounded-[3px] bg-[#18181b] border border-zinc-800" title="0 / Inactive" />
-                <span
-                  className="w-3 h-3 rounded-[3px]"
-                  style={{ backgroundColor: getColorForCell(4, 1, 3, 0) }}
-                  title={metricMode === 'percentage' ? '25% Rate' : '1 Hour'}
-                />
-                <span
-                  className="w-3 h-3 rounded-[3px]"
-                  style={{ backgroundColor: getColorForCell(4, 2, 2, 0) }}
-                  title={metricMode === 'percentage' ? '50% Rate' : '2 Hours'}
-                />
-                <span
-                  className="w-3 h-3 rounded-[3px]"
-                  style={{ backgroundColor: getColorForCell(4, 3, 1, 0) }}
-                  title={metricMode === 'percentage' ? '75% Rate' : '3 Hours'}
-                />
-                <span
-                  className="w-3 h-3 rounded-[3px]"
-                  style={{ backgroundColor: getColorForCell(4, 4, 0, 0) }}
-                  title={metricMode === 'percentage' ? '100% Rate' : '4+ Hours'}
-                />
+            {/* Persistent Scales Grid - Displays BOTH modes side-by-side */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+              
+              {/* Mode 1: Attendance Percentage Scale */}
+              <div
+                onClick={() => handleMetricToggle('percentage')}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer relative group ${
+                  metricMode === 'percentage'
+                    ? 'bg-emerald-500/10 border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
+                    : 'bg-[#020203] border-zinc-800/80 hover:border-zinc-700 opacity-80 hover:opacity-100'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full ${metricMode === 'percentage' ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-600'}`} />
+                    <span className="font-bold text-white text-[12px]">1. Attendance Percentage Mode</span>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                    metricMode === 'percentage'
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                      : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                  }`}>
+                    {metricMode === 'percentage' ? 'Active Display' : 'Click to Switch'}
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-zinc-400 mb-3 leading-relaxed">
+                  Color intensity mapped to percentage of scheduled class sessions attended verified on each day.
+                </p>
+
+                {/* Swatches */}
+                <div className="grid grid-cols-5 gap-1.5 text-center">
+                  <div className="space-y-1">
+                    <div className="h-6 rounded-md bg-[#18181b] border border-zinc-800 flex items-center justify-center text-[10px] text-zinc-500 font-bold">
+                      0%
+                    </div>
+                    <div className="text-[9px] text-zinc-500">Off / Inactive</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-white/90 font-bold"
+                      style={{ backgroundColor: getColorForCell(4, 1, 3, 0) }}
+                    >
+                      25%
+                    </div>
+                    <div className="text-[9px] text-zinc-400">1-25% Low</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-white/90 font-bold"
+                      style={{ backgroundColor: getColorForCell(4, 2, 2, 0) }}
+                    >
+                      50%
+                    </div>
+                    <div className="text-[9px] text-zinc-400">26-50% Mid</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-white/90 font-bold"
+                      style={{ backgroundColor: getColorForCell(4, 3, 1, 0) }}
+                    >
+                      75%
+                    </div>
+                    <div className="text-[9px] text-zinc-400">51-75% High</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-zinc-950 font-extrabold"
+                      style={{ backgroundColor: getColorForCell(4, 4, 0, 0) }}
+                    >
+                      100%
+                    </div>
+                    <div className="text-[9px] text-emerald-400 font-bold">Perfect</div>
+                  </div>
+                </div>
               </div>
-              <span className="text-[10px] uppercase">{metricMode === 'percentage' ? '100%' : '4h+'}</span>
+
+              {/* Mode 2: Total Hours Scale */}
+              <div
+                onClick={() => handleMetricToggle('hours')}
+                className={`p-4 rounded-2xl border transition-all cursor-pointer relative group ${
+                  metricMode === 'hours'
+                    ? 'bg-amber-500/10 border-amber-500/50 shadow-[0_0_20px_rgba(245,158,11,0.1)]'
+                    : 'bg-[#020203] border-zinc-800/80 hover:border-zinc-700 opacity-80 hover:opacity-100'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full ${metricMode === 'hours' ? 'bg-amber-400 animate-pulse' : 'bg-zinc-600'}`} />
+                    <span className="font-bold text-white text-[12px]">2. Total Class Hours Mode</span>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                    metricMode === 'hours'
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : 'bg-zinc-800 text-zinc-400 border-zinc-700'
+                  }`}>
+                    {metricMode === 'hours' ? 'Active Display' : 'Click to Switch'}
+                  </span>
+                </div>
+
+                <p className="text-[11px] text-zinc-400 mb-3 leading-relaxed">
+                  Color intensity mapped to total class hours logged (Present = 1.0h, Late = 0.5h, Absent = 0h).
+                </p>
+
+                {/* Swatches */}
+                <div className="grid grid-cols-5 gap-1.5 text-center">
+                  <div className="space-y-1">
+                    <div className="h-6 rounded-md bg-[#18181b] border border-zinc-800 flex items-center justify-center text-[10px] text-zinc-500 font-bold">
+                      0.0h
+                    </div>
+                    <div className="text-[9px] text-zinc-500">0 Hours</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-white/90 font-bold"
+                      style={{ backgroundColor: getColorForCell(4, 1, 3, 0) }}
+                    >
+                      1.0h
+                    </div>
+                    <div className="text-[9px] text-zinc-400">0.5-1.0 Hr</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-white/90 font-bold"
+                      style={{ backgroundColor: getColorForCell(4, 2, 2, 0) }}
+                    >
+                      2.0h
+                    </div>
+                    <div className="text-[9px] text-zinc-400">1.5-2.0 Hrs</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-white/90 font-bold"
+                      style={{ backgroundColor: getColorForCell(4, 3, 1, 0) }}
+                    >
+                      3.0h
+                    </div>
+                    <div className="text-[9px] text-zinc-400">2.5-3.0 Hrs</div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div
+                      className="h-6 rounded-md border border-black/20 flex items-center justify-center text-[10px] text-zinc-950 font-extrabold"
+                      style={{ backgroundColor: getColorForCell(4, 4, 0, 0) }}
+                    >
+                      4.0h+
+                    </div>
+                    <div className="text-[9px] text-amber-400 font-bold">Full Day</div>
+                  </div>
+                </div>
+              </div>
+
             </div>
+
+            {/* Status Breakdown Legend Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-800/60 text-[11px] font-mono text-zinc-400">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="text-zinc-500 font-bold uppercase text-[10px]">Session Status Keys:</span>
+                
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                  <span>Present (1.0h)</span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                  <span>Late Arrival (0.5h)</span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
+                  <span>Absent (0.0h)</span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                  <span>Off / Holiday</span>
+                </div>
+              </div>
+
+              <div className="text-[10px] text-zinc-500 italic">
+                Hover over any cell to view daily percentage, status, and precise class hours.
+              </div>
+            </div>
+
           </div>
 
         </div>
