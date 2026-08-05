@@ -7,7 +7,6 @@ import {
   Bell,
   Moon,
   Sun,
-  UserCheck,
   ChevronDown,
   CheckCircle2,
   AlertTriangle,
@@ -20,23 +19,14 @@ import {
   Calendar,
   Search,
   Command,
-  BookOpen,
-  GraduationCap,
-  Users,
-  Briefcase,
-  FileText,
-  BarChart3,
+  User as UserIcon,
   CreditCard,
-  Clock,
-  LayoutDashboard,
-  Trophy,
-  BrainCircuit,
-  QrCode,
-  ShieldCheck,
-  ChevronRight,
+  Key,
+  HelpCircle,
+  LogOut,
   Menu,
   X,
-  MessageSquare
+  SlidersHorizontal
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -90,8 +80,6 @@ export const Header: React.FC<HeaderProps> = ({
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
-  const [showCategoryMenu, setShowCategoryMenu] = useState<string | null>(null);
-  const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState(SUPPORTED_LANGUAGES[0]);
   const [notifications, setNotifications] = useState(getNotifications());
 
@@ -113,296 +101,160 @@ export const Header: React.FC<HeaderProps> = ({
   const roleBadgeColor = {
     student: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
     teacher: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-    admin: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-    parent: 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+    admin: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+    parent: 'bg-purple-500/10 text-purple-400 border-purple-500/20'
   }[activeUser.role];
 
-  // Breadcrumb Title Generation
-  const getBreadcrumbTitle = (tab: string) => {
-    const titles: Record<string, string> = {
-      overview: 'Institutional Dashboard',
-      calendar: 'Attendance Calendar & Logs',
-      timetable: 'Smart Timetable & Schedules',
-      fees: 'Fee Operations & Balance',
-      academics: 'Academic Records & Transcripts',
-      'attendance-orbit': '3D Attendance Orbit',
-      'campus-map': 'AI Campus Digital Twin',
-      'ai-predict': 'AI Risk Predictor',
-      gamification: 'Badges & Streak Rewards',
-      leaves: 'Leave Approvals Portal',
-      reports: 'Master Reports & Exporter',
-      security: 'Security & Audit Logs',
-      departments: 'Departments & Faculties',
-      'risk-watchlist': 'High Risk Watchlist'
-    };
-    return titles[tab] || 'Overview';
-  };
-
-  // Structured Categorized Navigation Dropdowns (PRD Requirement)
-  const navCategories = [
-    {
-      id: 'academic',
-      label: 'Academic',
-      icon: BookOpen,
-      items: [
-        { id: 'calendar', name: 'Attendance Calendar', desc: 'Daily attendance logs & monthly timeline', icon: Calendar },
-        { id: 'timetable', name: 'Smart Timetable', desc: 'Interactive weekly course schedules', icon: Clock },
-        { id: 'academics', name: 'Subjects & Results', desc: 'Internal marks, SGPA & transcripts', icon: GraduationCap },
-        { id: 'leaves', name: 'Leave Applications', desc: 'Medical & duty leave requests', icon: FileText }
-      ]
-    },
-    {
-      id: 'students',
-      label: 'Students',
-      icon: Users,
-      items: [
-        { id: 'overview', name: 'Student Dashboard', desc: 'Overall attendance %, quick check-ins', icon: LayoutDashboard },
-        { id: 'attendance-orbit', name: 'Attendance Orbit', desc: '3D attendance distribution visualization', icon: Globe },
-        { id: 'gamification', name: 'Badges & Streaks', desc: 'Gamified streak rewards & achievements', icon: Trophy },
-        { id: 'reports', name: 'Student Reports', desc: 'Export PDF attendance certificates', icon: FileText }
-      ]
-    },
-    {
-      id: 'teachers',
-      label: 'Teachers',
-      icon: Briefcase,
-      items: [
-        { id: 'qr-generator', name: 'Launch QR Session', desc: 'Single-use OTP dynamic QR code generator', icon: QrCode },
-        { id: 'timetable', name: 'Schedule Manager', desc: 'Faculty lecture slots & room assignments', icon: Clock },
-        { id: 'academics', name: 'Marks & Internal Upload', desc: 'Batch upload student grades', icon: GraduationCap },
-        { id: 'leaves', name: 'Leave Approvals', desc: 'Review & approve student leave requests', icon: CheckCircle2 }
-      ]
-    },
-    {
-      id: 'administration',
-      label: 'Administration',
-      icon: Building2,
-      items: [
-        { id: 'departments', name: 'Departments & Classes', desc: 'Manage CS, IT, ECE, ME faculties', icon: Building2 },
-        { id: 'fees', name: 'Fee Operations', desc: 'Tuition balances, dues & digital receipts', icon: CreditCard },
-        { id: 'security', name: 'Security & Audit Logs', desc: 'Biometric, GPS & system audit trails', icon: ShieldCheck },
-        { id: 'settings', name: 'System Settings', desc: 'ERP policies, API keys & preferences', icon: Settings }
-      ]
-    },
-    {
-      id: 'analytics',
-      label: 'Analytics',
-      icon: BarChart3,
-      items: [
-        { id: 'overview', name: 'Main Dashboard', desc: 'Real-time campus key performance metrics', icon: LayoutDashboard },
-        { id: 'ai-predict', name: 'AI Risk Predictor', desc: 'Identify low attendance students early', icon: BrainCircuit },
-        { id: 'campus-map', name: 'AI Campus Digital Twin', desc: '3D geofenced class tracking map', icon: Building2 },
-        { id: 'reports', name: 'Master Exporter', desc: 'NAAC/NIRF compliant statistical reports', icon: FileText }
-      ]
-    }
-  ];
-
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-[#020203]/85 backdrop-blur-xl shadow-xl transition-all duration-200">
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-6 py-2.5 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full h-[72px] bg-[#0F0F12]/75 backdrop-blur-[18px] border-b border-white/[0.08] shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-all duration-200">
+      <div className="max-w-[1600px] h-full mx-auto px-6 flex items-center justify-between gap-4">
         
-        {/* Left Section: Brand Logo, College Workspace, Breadcrumbs */}
-        <div className="flex items-center gap-3 lg:gap-5 shrink-0">
+        {/* ================= LEFT SECTION (Max Width: 300px) ================= */}
+        <div className="flex items-center gap-3 max-w-[300px] w-auto shrink-0">
           
-          {/* Sidebar Toggle Button */}
+          {/* Hamburger Menu (48x48) */}
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white transition-colors"
+              className="w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 hover:text-white flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 group shrink-0"
               title="Toggle Sidebar Navigation"
+              aria-label="Toggle Sidebar Navigation"
             >
-              <Menu className="w-4 h-4" />
+              <Menu className="w-[22px] h-[22px] text-zinc-300 group-hover:text-amber-400 transition-colors" />
             </button>
           )}
 
-          {/* AQENIX / ATTEND.AI Logo */}
-          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => onNavigateTab('overview')}>
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-indigo-500 p-0.5 shadow-md shadow-amber-500/20">
-              <div className="w-full h-full bg-[#020203] rounded-[10px] flex items-center justify-center font-black text-amber-400 font-mono text-xs">
+          {/* AQ Logo (48px with Golden Pulse Animation) */}
+          <div 
+            className="flex items-center gap-3 cursor-pointer group"
+            onClick={() => onNavigateTab('overview')}
+            title="AQENIX.AI Dashboard"
+          >
+            <div className="relative w-[48px] h-[48px] rounded-[18px] bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-600 p-[1.5px] shadow-[0_0_20px_rgba(245,158,11,0.25)] group-hover:scale-105 transition-transform duration-200 shrink-0">
+              {/* Golden Pulse Glow Effect */}
+              <div className="absolute inset-0 rounded-[18px] bg-amber-400/30 blur-md animate-pulse -z-10" />
+              <div className="w-full h-full bg-[#0F0F12] rounded-[16px] flex items-center justify-center font-black text-amber-400 font-mono text-sm tracking-wider">
                 AQ
               </div>
             </div>
-            <div>
+
+            {/* AQENIX.AI Brand & PRO Badge */}
+            <div className="hidden sm:flex flex-col justify-center">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm font-bold tracking-tight text-white font-mono">
+                <span className="text-base font-extrabold tracking-tight text-white font-mono group-hover:text-amber-400 transition-colors">
                   AQENIX<span className="text-amber-400">.AI</span>
                 </span>
-                <span className="hidden sm:inline-block text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-400 border border-amber-400/30">
-                  ENTERPRISE
+                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 text-black font-mono shadow-sm shadow-amber-500/20">
+                  PRO
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="hidden lg:block h-5 w-[1px] bg-zinc-800" />
-
-          {/* College Logo & Workspace Badge */}
+          {/* College / Organization Switcher Dropdown */}
           {activeWorkspace && onOpenWorkspaceModal && (
             <button
               onClick={onOpenWorkspaceModal}
-              className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#0A0A0B] hover:bg-zinc-900 border border-zinc-800 hover:border-amber-400/50 transition-all font-mono text-xs text-left group"
-              title="Click to Switch College Workspace or Register New College"
+              className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 rounded-[14px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/40 transition-all font-mono text-xs text-left group shrink-0 ml-1"
+              title="Switch Organization Workspace"
             >
               <div className="w-5 h-5 rounded-lg bg-amber-400/10 border border-amber-400/30 flex items-center justify-center shrink-0">
-                <Building2 className="w-3 h-3 text-amber-400" />
+                <Building2 className="w-3.5 h-3.5 text-amber-400" />
               </div>
-              <div className="truncate max-w-[150px] xl:max-w-[200px]">
+              <div className="truncate max-w-[110px]">
                 <div className="font-bold text-white text-[11px] truncate group-hover:text-amber-400 transition-colors">
                   {activeWorkspace.name}
                 </div>
-                <div className="text-[9px] text-zinc-500 truncate">{activeWorkspace.subdomain}.attendx.com</div>
               </div>
-              <ChevronDown className="w-3 h-3 text-zinc-500 shrink-0 group-hover:text-amber-400" />
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-500 shrink-0 group-hover:text-amber-400 transition-transform group-hover:translate-y-0.5" />
             </button>
           )}
 
-          {/* Breadcrumb Navigation */}
-          <div className="hidden xl:flex items-center gap-2 text-xs font-mono text-zinc-400">
-            <span className="text-zinc-600">/</span>
-            <span className="text-zinc-300 font-semibold">{getBreadcrumbTitle(activeTab)}</span>
-          </div>
-
         </div>
 
-        {/* Categorized Mega-Menu Header Navigation (PRD Requirement: Clean, non-crowded) */}
-        <nav className="hidden lg:flex items-center gap-1 font-sans text-xs">
-          {navCategories.map((cat) => {
-            const CatIcon = cat.icon;
-            const isOpen = showCategoryMenu === cat.id;
-
-            return (
-              <div
-                key={cat.id}
-                className="relative"
-                onMouseEnter={() => setShowCategoryMenu(cat.id)}
-                onMouseLeave={() => setShowCategoryMenu(null)}
-              >
-                <button
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-medium transition-all ${
-                    isOpen
-                      ? 'bg-zinc-800 text-white font-semibold'
-                      : 'text-zinc-400 hover:text-white hover:bg-zinc-900/80'
-                  }`}
-                >
-                  <CatIcon className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>{cat.label}</span>
-                  <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180 text-amber-400' : 'text-zinc-600'}`} />
-                </button>
-
-                {/* Dropdown Mega Menu */}
-                {isOpen && (
-                  <div className="absolute top-full left-0 mt-1 w-64 rounded-2xl bg-[#0A0A0B] border border-zinc-800 shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-1 duration-150 space-y-1">
-                    <div className="px-3 py-1.5 text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider border-b border-zinc-800/80">
-                      {cat.label} Modules
-                    </div>
-                    {cat.items.map((item) => {
-                      const ItemIcon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => {
-                            if (item.id === 'settings' && onOpenSettings) {
-                              onOpenSettings();
-                            } else if (item.id === 'qr-generator') {
-                              onNavigateTab('overview');
-                            } else {
-                              onNavigateTab(item.id);
-                            }
-                            setShowCategoryMenu(null);
-                          }}
-                          className="w-full p-2.5 rounded-xl hover:bg-zinc-900/90 text-left transition-colors flex items-start gap-3 group"
-                        >
-                          <div className="p-1.5 rounded-lg bg-zinc-900 group-hover:bg-amber-400/10 group-hover:text-amber-400 text-zinc-400 border border-zinc-800 shrink-0 transition-colors">
-                            <ItemIcon className="w-3.5 h-3.5" />
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-zinc-200 group-hover:text-amber-400 transition-colors">
-                              {item.name}
-                            </div>
-                            <div className="text-[10px] text-zinc-500 leading-tight">
-                              {item.desc}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-
-        {/* Center Section: Universal Search & AI Launcher */}
-        <div className="hidden md:flex items-center gap-2">
-          
-          {/* Search Bar */}
+        {/* ================= CENTER SECTION (Search Bar 600-700px, 52px Height, 18px Radius) ================= */}
+        <div className="flex-1 flex items-center justify-center px-2 max-w-[720px]">
           <button
             onClick={onOpenCommandPalette}
-            className="flex items-center justify-between bg-[#0A0A0B] hover:bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-full pl-3.5 pr-2.5 py-1.5 text-xs text-zinc-400 w-48 xl:w-64 transition-all text-left shadow-inner group"
+            className="hidden md:flex items-center justify-between bg-white/[0.04] hover:bg-white/[0.08] focus:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/40 hover:shadow-[0_0_20px_rgba(245,158,11,0.12)] rounded-[18px] px-5 h-[52px] text-xs text-zinc-400 w-full max-w-[350px] lg:max-w-[500px] xl:max-w-[650px] transition-all duration-200 text-left shadow-inner group cursor-pointer"
+            aria-label="Search Commands"
           >
-            <span className="flex items-center gap-2 truncate">
-              <Search className="w-3.5 h-3.5 text-zinc-500 group-hover:text-amber-400 transition-colors" />
-              <span className="truncate">Search commands...</span>
+            <span className="flex items-center gap-3.5 truncate">
+              <Search className="w-[22px] h-[22px] text-zinc-400 group-hover:text-amber-400 transition-colors shrink-0" />
+              <span className="truncate text-zinc-300 font-medium text-sm">
+                Search Commands, Students, Analytics...
+              </span>
             </span>
-            <kbd className="text-[10px] text-zinc-500 bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-800 font-mono flex items-center gap-0.5">
-              <Command className="w-2.5 h-2.5" />K
+            <kbd className="text-[11px] text-zinc-300 bg-white/[0.06] px-2.5 py-1 rounded-xl border border-white/[0.1] font-mono font-bold flex items-center gap-1 shrink-0 group-hover:border-amber-400/40 group-hover:text-amber-400 transition-all">
+              <Command className="w-3.5 h-3.5" /> K
             </kbd>
           </button>
-
-          {/* AQENIX AI Launcher */}
-          <button
-            onClick={onOpenAiChat}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-indigo-500/20 hover:from-amber-500/30 hover:to-indigo-500/30 text-amber-300 text-xs font-bold border border-amber-400/40 transition-all shadow-sm group font-mono"
-            title="Open AQENIX AI Intelligent Assistant"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 group-hover:rotate-12 transition-transform" />
-            <span className="hidden xl:inline">AQENIX AI</span>
-          </button>
-
-          {/* Voice Command Button */}
-          {onToggleVoiceListener && (
-            <button
-              onClick={onToggleVoiceListener}
-              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-mono font-bold transition-all border ${
-                isListeningVoice
-                  ? 'bg-amber-400 text-black border-amber-300 shadow-md shadow-amber-400/20 animate-pulse'
-                  : 'bg-zinc-900 hover:bg-zinc-800 text-amber-400 border-zinc-800'
-              }`}
-              title={isListeningVoice ? "Voice Command Active" : "Click to Speak Commands"}
-            >
-              <Mic className={`w-3.5 h-3.5 ${isListeningVoice ? 'animate-bounce text-black' : 'text-amber-400'}`} />
-            </button>
-          )}
-
         </div>
 
-        {/* Right Section: Language, Calendar, Alerts, Theme, Profile */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* ================= RIGHT SECTION (Language, Alerts, Settings, Theme, Profile Card) ================= */}
+        <div className="flex items-center gap-4 shrink-0">
           
-          {/* Calendar Quick Link */}
+          {/* Mobile Search Trigger Icon */}
           <button
-            onClick={() => onNavigateTab('calendar')}
-            className="hidden sm:flex p-2 rounded-xl bg-[#0A0A0B] hover:bg-zinc-800 text-zinc-400 hover:text-white border border-zinc-800 transition-colors"
-            title="Attendance Calendar & Logs"
+            onClick={onOpenCommandPalette}
+            className="md:hidden w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center"
+            aria-label="Search"
           >
-            <Calendar className="w-4 h-4" />
+            <Search className="w-[22px] h-[22px] text-zinc-300" />
           </button>
 
-          {/* Language Selector Dropdown */}
-          <div className="relative">
+          {/* Quick AI Action Button (48x48) */}
+          <div className="relative group hidden sm:block">
             <button
-              onClick={() => setShowLanguageMenu(!showLanguageMenu)}
-              className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors flex items-center gap-1 text-xs font-mono"
-              title="Select Language"
+              onClick={onOpenAiChat}
+              className="w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/40 text-amber-400 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 shadow-sm"
+              aria-label="AQENIX AI Assistant"
             >
-              <Globe className="w-4 h-4 text-amber-400" />
-              <span className="hidden sm:inline uppercase text-[10px] font-bold">{selectedLanguage.code}</span>
+              <Sparkles className="w-[22px] h-[22px] text-amber-400 group-hover:rotate-12 transition-transform duration-200" />
             </button>
+            <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-[#0F0F12] text-[10px] font-mono text-zinc-200 font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap border border-white/10 z-50 shadow-xl">
+              AI Assistant
+            </div>
+          </div>
+
+          {/* Voice Command Button (48x48) */}
+          {onToggleVoiceListener && (
+            <div className="relative group hidden lg:block">
+              <button
+                onClick={onToggleVoiceListener}
+                className={`w-[48px] h-[48px] rounded-[18px] flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 border ${
+                  isListeningVoice
+                    ? 'bg-amber-400 text-black border-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.4)] animate-pulse'
+                    : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] text-amber-400'
+                }`}
+                aria-label="Voice Navigation"
+              >
+                <Mic className={`w-[22px] h-[22px] ${isListeningVoice ? 'text-black animate-bounce' : 'text-amber-400'}`} />
+              </button>
+              <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-[#0F0F12] text-[10px] font-mono text-zinc-200 font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap border border-white/10 z-50 shadow-xl">
+                Voice Commands
+              </div>
+            </div>
+          )}
+
+          {/* Language Selector (48x48) */}
+          <div className="relative hidden sm:block">
+            <div className="group relative">
+              <button
+                onClick={() => setShowLanguageMenu(!showLanguageMenu)}
+                className="w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+                aria-label="Language Selector"
+              >
+                <Globe className="w-[22px] h-[22px] text-amber-400" />
+              </button>
+              <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-[#0F0F12] text-[10px] font-mono text-zinc-200 font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap border border-white/10 z-50 shadow-xl">
+                Language
+              </div>
+            </div>
 
             {showLanguageMenu && (
-              <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-[#0A0A0B] border border-zinc-800 shadow-2xl z-50 py-1 overflow-hidden font-mono text-xs">
-                <div className="px-3 py-1.5 text-[10px] font-bold text-zinc-500 uppercase border-b border-zinc-800/80">
+              <div className="absolute right-0 mt-2 w-48 rounded-[18px] bg-[#0F0F12] border border-white/10 shadow-2xl z-50 py-1.5 overflow-hidden font-mono text-xs animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="px-3.5 py-2 text-[10px] font-bold text-zinc-500 uppercase border-b border-white/[0.08] tracking-wider">
                   Select Language
                 </div>
                 {SUPPORTED_LANGUAGES.map((lang) => (
@@ -412,56 +264,59 @@ export const Header: React.FC<HeaderProps> = ({
                       setSelectedLanguage(lang);
                       setShowLanguageMenu(false);
                     }}
-                    className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-zinc-800/60 transition-colors ${
-                      selectedLanguage.code === lang.code ? 'text-amber-400 font-bold bg-zinc-900' : 'text-zinc-300'
+                    className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between hover:bg-white/[0.08] transition-colors ${
+                      selectedLanguage.code === lang.code ? 'text-amber-400 font-bold bg-white/[0.06]' : 'text-zinc-300'
                     }`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-2.5">
                       <span>{lang.flag}</span>
                       <span>{lang.name}</span>
                     </span>
-                    {selectedLanguage.code === lang.code && <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />}
+                    {selectedLanguage.code === lang.code && <CheckCircle2 className="w-4 h-4 text-amber-400" />}
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Live Alerts Bell */}
+          {/* Notifications Bell (48x48) */}
           <div className="relative">
-            <button
-              onClick={handleOpenNotifications}
-              className="relative p-2 rounded-xl bg-[#0A0A0B] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors"
-              title="Notifications"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[9px] font-bold text-black border-2 border-[#020203]">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
+            <div className="group relative">
+              <button
+                onClick={handleOpenNotifications}
+                className="w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95 relative"
+                aria-label="Notifications"
+              >
+                <Bell className="w-[22px] h-[22px] text-zinc-300 group-hover:text-amber-400 transition-colors" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-[#0F0F12] animate-pulse" />
+                )}
+              </button>
+              <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-[#0F0F12] text-[10px] font-mono text-zinc-200 font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap border border-white/10 z-50 shadow-xl">
+                Notifications
+              </div>
+            </div>
 
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-[#0A0A0B] border border-zinc-800 shadow-2xl z-50 p-3 overflow-hidden">
-                <div className="flex items-center justify-between px-2 py-1.5 border-b border-zinc-800/80">
-                  <span className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-                    Live ERP Notifications
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-[18px] bg-[#0F0F12] border border-white/10 shadow-2xl z-50 p-3.5 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex items-center justify-between px-2 py-2 border-b border-white/[0.08]">
+                  <span className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-amber-400" /> System Alerts
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-mono font-medium">
-                    {notifications.length} alerts
+                  <span className="text-[10px] text-amber-400 font-mono font-bold px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30">
+                    {notifications.length} Active
                   </span>
                 </div>
-                <div className="max-h-72 overflow-y-auto divide-y divide-zinc-900 my-1">
+                <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.06] my-1 font-sans">
                   {notifications.map((n) => (
-                    <div key={n.id} className="p-3 hover:bg-zinc-900/50 transition-colors flex gap-3">
+                    <div key={n.id} className="p-3 hover:bg-white/[0.04] transition-colors flex gap-3">
                       {n.type === 'warning' && <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
                       {n.type === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
                       {n.type === 'info' && <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />}
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-xs font-semibold text-zinc-200">{n.title}</h4>
-                          <span className="text-[10px] text-zinc-500 font-mono">{n.date}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-xs font-semibold text-zinc-200 truncate">{n.title}</h4>
+                          <span className="text-[10px] text-zinc-500 font-mono shrink-0">{n.date}</span>
                         </div>
                         <p className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">{n.message}</p>
                       </div>
@@ -472,47 +327,145 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* System Settings Modal Trigger */}
+          {/* System Settings (48x48) */}
           {onOpenSettings && (
-            <button
-              onClick={onOpenSettings}
-              className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors hidden sm:flex"
-              title="System Settings"
-            >
-              <Settings className="w-4 h-4" />
-            </button>
+            <div className="relative group hidden sm:block">
+              <button
+                onClick={onOpenSettings}
+                className="w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 hover:text-white flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+                aria-label="System Settings"
+              >
+                <Settings className="w-[22px] h-[22px] text-zinc-300 group-hover:text-amber-400 transition-colors" />
+              </button>
+              <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-[#0F0F12] text-[10px] font-mono text-zinc-200 font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap border border-white/10 z-50 shadow-xl">
+                Settings
+              </div>
+            </div>
           )}
 
-          {/* Theme Toggle */}
-          <button
-            onClick={onToggleTheme}
-            className="p-2 rounded-xl bg-[#0A0A0B] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors"
-            title="Toggle Theme"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4 text-indigo-300" />}
-          </button>
+          {/* Theme Toggle (48x48) */}
+          <div className="relative group">
+            <button
+              onClick={onToggleTheme}
+              className="w-[48px] h-[48px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+              aria-label="Toggle Theme"
+            >
+              {isDark ? <Sun className="w-[22px] h-[22px] text-amber-300" /> : <Moon className="w-[22px] h-[22px] text-indigo-300" />}
+            </button>
+            <div className="absolute -bottom-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-xl bg-[#0F0F12] text-[10px] font-mono text-zinc-200 font-bold opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap border border-white/10 z-50 shadow-xl">
+              Theme Mode
+            </div>
+          </div>
 
-          {/* Role & Persona Switcher */}
+          {/* Subtle Vertical Divider */}
+          <div className="h-6 w-[1px] bg-white/10 my-auto hidden sm:block" />
+
+          {/* User Profile Card (Height: 56px, Rounded: 18px, Width ~220px) */}
           <div className="relative">
             <button
               onClick={() => setShowRoleMenu(!showRoleMenu)}
-              className="flex items-center gap-2 pl-2 pr-2.5 py-1 rounded-xl bg-[#0A0A0B] hover:bg-zinc-900 border border-zinc-800 transition-all text-xs font-medium text-zinc-200"
+              className="h-[56px] w-[56px] sm:w-[220px] rounded-[18px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/20 px-2.5 flex items-center justify-center sm:justify-between transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer group shrink-0"
+              aria-label="User Profile Menu"
             >
-              <div className="w-7 h-7 rounded-lg overflow-hidden border border-zinc-700 shrink-0">
-                <img src={activeUser.avatar} alt={activeUser.name} className="w-full h-full object-cover" />
+              <div className="flex items-center gap-3 min-w-0">
+                
+                {/* Avatar (40px) with Online Status Indicator */}
+                <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-white/20 shrink-0 group-hover:border-amber-400/50 transition-colors">
+                  <img src={activeUser.avatar} alt={activeUser.name} className="w-full h-full object-cover" />
+                  <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0F0F12]" />
+                </div>
+
+                {/* Name & Role Badge */}
+                <div className="text-left hidden sm:block truncate min-w-0">
+                  <div className="text-xs font-bold text-white truncate group-hover:text-amber-300 transition-colors">
+                    {activeUser.name}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className={`text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.2 rounded border ${roleBadgeColor}`}>
+                      {activeUser.role}
+                    </span>
+                  </div>
+                </div>
+
               </div>
-              <div className="text-left hidden md:block">
-                <div className="text-[11px] font-bold text-white truncate max-w-[100px]">{activeUser.name}</div>
-                <div className={`text-[9px] font-bold capitalize ${roleBadgeColor.split(' ')[1]}`}>{activeUser.role}</div>
-              </div>
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+
+              <ChevronDown className={`hidden sm:block w-4 h-4 text-zinc-400 shrink-0 group-hover:text-white transition-transform duration-200 ${showRoleMenu ? 'rotate-180 text-amber-400' : ''}`} />
             </button>
 
+            {/* Profile Dropdown Menu (PRD Complete Items: Profile, Settings, Workspace, Billing, API Keys, Help Center, Role Switcher, Logout) */}
             {showRoleMenu && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#0A0A0B] border border-zinc-800 shadow-2xl z-50 py-1.5 overflow-hidden font-sans">
-                <div className="px-3.5 py-2 border-b border-zinc-800/80 text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
+              <div className="absolute right-0 mt-2 w-72 rounded-[18px] bg-[#0F0F12] border border-white/10 shadow-2xl z-50 py-2 overflow-hidden font-sans animate-in fade-in slide-in-from-top-2 duration-200">
+                
+                {/* User Header Summary */}
+                <div className="px-4 py-3 border-b border-white/[0.08] bg-white/[0.02]">
+                  <div className="text-xs font-bold text-white truncate">{activeUser.name}</div>
+                  <div className="text-[10px] text-zinc-400 font-mono truncate mt-0.5">{activeUser.email}</div>
+                  <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 font-bold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    Active Enterprise Session
+                  </div>
+                </div>
+
+                {/* Main Navigation Actions */}
+                <div className="p-1.5 space-y-0.5 border-b border-white/[0.08]">
+                  <button 
+                    onClick={() => { onNavigateTab('overview'); setShowRoleMenu(false); }}
+                    className="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors font-medium"
+                  >
+                    <UserIcon className="w-4 h-4 text-zinc-400" />
+                    <span>View Profile</span>
+                  </button>
+
+                  {onOpenSettings && (
+                    <button 
+                      onClick={() => { onOpenSettings(); setShowRoleMenu(false); }}
+                      className="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors font-medium"
+                    >
+                      <Settings className="w-4 h-4 text-zinc-400" />
+                      <span>Account Settings</span>
+                    </button>
+                  )}
+
+                  {onOpenWorkspaceModal && (
+                    <button 
+                      onClick={() => { onOpenWorkspaceModal(); setShowRoleMenu(false); }}
+                      className="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors font-medium"
+                    >
+                      <Building2 className="w-4 h-4 text-zinc-400" />
+                      <span>Switch Workspace</span>
+                    </button>
+                  )}
+
+                  <button 
+                    onClick={() => { onNavigateTab('fees'); setShowRoleMenu(false); }}
+                    className="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors font-medium"
+                  >
+                    <CreditCard className="w-4 h-4 text-zinc-400" />
+                    <span>Billing & Fees</span>
+                  </button>
+
+                  <button 
+                    onClick={() => { onNavigateTab('security'); setShowRoleMenu(false); }}
+                    className="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors font-medium"
+                  >
+                    <Key className="w-4 h-4 text-zinc-400" />
+                    <span>API Keys & Security</span>
+                  </button>
+
+                  <button 
+                    onClick={() => { onOpenAiChat(); setShowRoleMenu(false); }}
+                    className="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2.5 transition-colors font-medium"
+                  >
+                    <HelpCircle className="w-4 h-4 text-zinc-400" />
+                    <span>Help Center & AI Support</span>
+                  </button>
+                </div>
+
+                {/* Persona Switcher Sub-section */}
+                <div className="px-3.5 py-2 text-[10px] font-mono font-bold text-zinc-500 uppercase tracking-wider">
                   Switch Role / Persona
                 </div>
+
                 {['student', 'teacher', 'admin', 'parent'].map((role) => {
                   const demoUser = DEMO_USERS.find(u => u.role === role);
                   const isCurrent = activeUser.role === role;
@@ -520,32 +473,34 @@ export const Header: React.FC<HeaderProps> = ({
                     <button
                       key={role}
                       onClick={() => handleRoleSelect(role as UserRole)}
-                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs hover:bg-zinc-800/50 transition-colors ${
-                        isCurrent ? 'bg-zinc-800/80 text-white font-semibold' : 'text-zinc-400'
+                      className={`w-full text-left px-3.5 py-2 flex items-center justify-between text-xs hover:bg-white/[0.06] transition-colors ${
+                        isCurrent ? 'bg-white/[0.08] text-white font-semibold' : 'text-zinc-400'
                       }`}
                     >
                       <div>
-                        <div className="capitalize font-bold text-zinc-200">{role}</div>
-                        <div className="text-[10px] text-zinc-500">{demoUser?.name}</div>
+                        <div className="capitalize font-bold text-zinc-200">{role} Persona</div>
+                        <div className="text-[10px] text-zinc-500 font-mono">{demoUser?.name}</div>
                       </div>
-                      {isCurrent && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                      {isCurrent && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                     </button>
                   );
                 })}
 
+                {/* Logout / AI Auth Portal */}
                 {onOpenLogin && (
-                  <div className="p-2 border-t border-zinc-800/80">
+                  <div className="p-2 border-t border-white/[0.08] mt-1">
                     <button
                       onClick={() => {
                         setShowRoleMenu(false);
                         onOpenLogin();
                       }}
-                      className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500/20 to-indigo-500/20 hover:from-amber-500/30 hover:to-indigo-500/30 border border-amber-500/30 text-amber-300 text-xs font-bold font-mono flex items-center justify-center gap-1.5 transition-all"
+                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-indigo-500/20 hover:from-amber-500/30 hover:to-indigo-500/30 border border-amber-500/30 text-amber-300 text-xs font-bold font-mono flex items-center justify-center gap-2 transition-all shadow-sm"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" /> AI Auth Portal
+                      <LogOut className="w-4 h-4 text-amber-400" /> Logout / Switch Account
                     </button>
                   </div>
                 )}
+
               </div>
             )}
           </div>
@@ -556,3 +511,5 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+
+

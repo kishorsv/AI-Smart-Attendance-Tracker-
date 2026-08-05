@@ -73,16 +73,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {/* Top Main Cards Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* White Highlight Stat Card for Attendance Gauge */}
-        <div className="lg:col-span-1 rounded-3xl bg-white text-black p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
+        {/* Highlight Stat Card for Attendance Gauge */}
+        <div className="lg:col-span-1 rounded-[20px] bg-[#0F1117] border border-white/[0.08] text-white p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-zinc-500 uppercase tracking-widest">
+            <span className="text-xs font-semibold text-zinc-400 uppercase tracking-widest">
               Overall Rate
             </span>
             <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-              isLowAttendance ? 'bg-red-100 text-red-700' :
-              isModerateRisk ? 'bg-amber-100 text-amber-700' :
-              'bg-emerald-100 text-emerald-800'
+              isLowAttendance ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
+              isModerateRisk ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
+              'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
             }`}>
               {isLowAttendance ? 'CRITICAL RISK' : isModerateRisk ? 'MODERATE' : 'EXCELLENT'}
             </span>
@@ -90,23 +90,23 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
           <div className="flex items-baseline justify-between my-4">
             <div>
-              <div className="text-5xl font-light tracking-tighter text-black font-mono">
+              <div className="text-5xl font-light tracking-tighter text-white font-mono">
                 {attendanceRate}%
               </div>
-              <div className="text-xs text-zinc-600 mt-1">
+              <div className="text-xs text-zinc-400 mt-1">
                 {attendedClasses} of {totalClasses} classes attended
               </div>
             </div>
             <div className="text-right">
               <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">Target</div>
-              <div className="text-sm font-bold font-mono text-black">{Math.ceil(0.75 * totalClasses)} classes</div>
+              <div className="text-sm font-bold font-mono text-amber-400">{Math.ceil(0.75 * totalClasses)} classes</div>
             </div>
           </div>
 
-          <div className="w-full bg-zinc-100 rounded-full h-2.5 overflow-hidden">
+          <div className="w-full bg-zinc-800/80 rounded-full h-2.5 overflow-hidden border border-white/[0.05]">
             <div
               className={`h-full rounded-full ${
-                isLowAttendance ? 'bg-red-500' : isModerateRisk ? 'bg-amber-500' : 'bg-black'
+                isLowAttendance ? 'bg-red-500' : isModerateRisk ? 'bg-amber-500' : 'bg-emerald-400'
               }`}
               style={{ width: `${attendanceRate}%` }}
             ></div>

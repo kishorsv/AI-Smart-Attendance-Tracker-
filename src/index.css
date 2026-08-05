@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  background-color: #090909;
+  color: #f4f4f5;
+  overflow-x: hidden;
+  width: 100%;
+}
+
 @layer utilities {
   /* Custom scrollbar styling */
   ::-webkit-scrollbar {
@@ -7,7 +16,7 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #020203;
+    background: #090909;
   }
   ::-webkit-scrollbar-thumb {
     background: #27272a;

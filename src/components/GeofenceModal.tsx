@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { User } from '../types';
 import { DEFAULT_GEOFENCE } from '../mockData';
 import { calculateDistanceMeters, saveAttendanceRecord } from '../storage';
-import { MapPin, Navigation, CheckCircle2, AlertCircle, X, ShieldCheck, Compass, Radio } from 'lucide-react';
+import { MapPin, Navigation, CheckCircle2, AlertCircle, X, ShieldCheck, Compass, Radio, Sparkles, Check, BellRing } from 'lucide-react';
+import { playAlertChime } from '../utils/audioAlerts';
 
 interface GeofenceModalProps {
   user: User;
@@ -22,6 +23,27 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean>(false);
 
+  // Toast Notification state
+  const [toast, setToast] = useState<{ visible: boolean; title: string; message: string; type: 'success' | 'warning' } | null>(null);
+
+  const triggerToast = (title: string, message: string, type: 'success' | 'warning' = 'success') => {
+    setToast({ visible: true, title, message, type });
+    try {
+      playAlertChime(type === 'success' ? 'info' : 'medium', 0.4);
+    } catch {
+      // Audio chime optional
+    }
+  };
+
+  useEffect(() => {
+    if (toast?.visible) {
+      const timer = setTimeout(() => {
+        setToast(null);
+      }, 4500);
+      return () => clearTimeout(timer);
+    }
+  }, [toast]);
+
   // Fetch real or simulated coordinates
   const fetchLocation = (simulatedInside = true) => {
     setLoadingLocation(true);
@@ -34,8 +56,23 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
       const d = calculateDistanceMeters(lat, lng, DEFAULT_GEOFENCE.latitude, DEFAULT_GEOFENCE.longitude);
       setUserLocation({ lat, lng });
       setDistance(d);
-      setIsInside(d <= DEFAULT_GEOFENCE.radiusMeters);
+      const inside = d <= DEFAULT_GEOFENCE.radiusMeters;
+      setIsInside(inside);
       setLoadingLocation(false);
+
+      if (inside) {
+        triggerToast(
+          "Boundary Verified!",
+          `Successfully verified presence inside ${DEFAULT_GEOFENCE.venueName} (${d}m away).`,
+          "success"
+        );
+      } else {
+        triggerToast(
+          "Outside Boundary",
+          `Current position is ${d}m away from designated venue (75m limit).`,
+          "warning"
+        );
+      }
       return;
     }
 
@@ -52,12 +89,26 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
         const d = calculateDistanceMeters(lat, lng, DEFAULT_GEOFENCE.latitude, DEFAULT_GEOFENCE.longitude);
         setUserLocation({ lat, lng });
         setDistance(d);
-        setIsInside(d <= DEFAULT_GEOFENCE.radiusMeters);
+        const inside = d <= DEFAULT_GEOFENCE.radiusMeters;
+        setIsInside(inside);
         setLoadingLocation(false);
+
+        if (inside) {
+          triggerToast(
+            "Presence Confirmed!",
+            `GPS verified inside ${DEFAULT_GEOFENCE.venueName} zone (${d} meters away).`,
+            "success"
+          );
+        } else {
+          triggerToast(
+            "Outside Geofence Radius",
+            `GPS location is ${d}m away from venue zone limit (${DEFAULT_GEOFENCE.radiusMeters}m).`,
+            "warning"
+          );
+        }
       },
       (err) => {
         console.warn("Geolocation permission or position error, falling back to simulated venue position.", err);
-        // Fallback to simulated inside location
         fetchLocation(true);
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -85,13 +136,55 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
     });
 
     setSuccess(true);
+    triggerToast(
+      "Attendance Marked!",
+      `GPS presence recorded for Data Structures & Algorithms.`,
+      "success"
+    );
+
     if (onAttendanceMarked) onAttendanceMarked();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-3xl bg-[#0A0A0B] border border-zinc-800 shadow-2xl overflow-hidden p-6 text-zinc-100">
+      <div className="relative w-full max-w-lg rounded-3xl bg-[#0A0A0B] border border-zinc-800 shadow-2xl overflow-hidden p-6 text-zinc-100 space-y-4">
         
+        {/* Floating Toast Notification Banner */}
+        {toast && toast.visible && (
+          <div className={`p-3.5 rounded-2xl border shadow-xl flex items-start justify-between gap-3 font-mono text-xs animate-in slide-in-from-top duration-300 ${
+            toast.type === 'success'
+              ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200 shadow-emerald-950/50'
+              : 'bg-amber-950/90 border-amber-500/40 text-amber-200 shadow-amber-950/50'
+          }`}>
+            <div className="flex items-start gap-2.5">
+              <div className={`p-1.5 rounded-xl border shrink-0 ${
+                toast.type === 'success'
+                  ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
+                  : 'bg-amber-500/20 border-amber-500/40 text-amber-400'
+              }`}>
+                {toast.type === 'success' ? <ShieldCheck className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+              </div>
+              <div>
+                <div className="font-bold flex items-center gap-1.5 text-white">
+                  <span>{toast.title}</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-black/40 border border-white/10 uppercase">
+                    GPS Geofence
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-300 mt-0.5 leading-snug">
+                  {toast.message}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setToast(null)}
+              className="p-1 rounded-lg hover:bg-black/30 text-zinc-400 hover:text-white transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -101,7 +194,7 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-2xl bg-zinc-900 border border-zinc-800 text-white">
             <MapPin className="w-5 h-5" />
           </div>
@@ -117,7 +210,7 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
 
         {success ? (
           <div className="p-6 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-3">
-            <CheckCircle2 className="w-10 h-10 text-white mx-auto" />
+            <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
             <h4 className="text-sm font-bold text-white uppercase tracking-wider">Geofence Verified!</h4>
             <p className="text-xs text-zinc-400">
               Your attendance for <span className="text-white font-semibold">Data Structures & Algorithms</span> has been recorded with GPS coordinates.
@@ -130,10 +223,10 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
             </button>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             
             {/* Interactive Location Radar Box */}
-            <div className="relative w-full h-52 rounded-3xl bg-[#020203] border border-zinc-800 overflow-hidden flex flex-col items-center justify-center p-4">
+            <div className="relative w-full h-48 rounded-3xl bg-[#020203] border border-zinc-800 overflow-hidden flex flex-col items-center justify-center p-4">
               
               {/* Radar Waves background */}
               <div className="absolute w-40 h-40 rounded-full border border-zinc-700/40 animate-ping pointer-events-none"></div>
@@ -157,7 +250,7 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
                   <Compass className="w-3.5 h-3.5 text-zinc-400" />
                   <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">Proximity:</span>
                 </div>
-                <span className={`text-[11px] font-mono font-bold ${isInside ? 'text-white' : 'text-amber-400'}`}>
+                <span className={`text-[11px] font-mono font-bold ${isInside ? 'text-emerald-400' : 'text-amber-400'}`}>
                   {distance !== null ? `${distance} meters away` : 'Detecting...'}
                 </span>
               </div>
@@ -169,8 +262,8 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
                 <div className="text-[10px] font-semibold text-zinc-500 uppercase tracking-widest">Geofence Compliance</div>
                 <div className="text-xs font-bold text-white mt-0.5">
                   {isInside ? (
-                    <span className="text-white flex items-center gap-1.5 font-mono">
-                      <ShieldCheck className="w-4 h-4 text-white" /> Inside 75m Zone
+                    <span className="text-emerald-400 flex items-center gap-1.5 font-mono">
+                      <ShieldCheck className="w-4 h-4 text-emerald-400" /> Inside 75m Zone
                     </span>
                   ) : (
                     <span className="text-amber-400 flex items-center gap-1.5 font-mono">
@@ -200,6 +293,11 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
                   setUserLocation({ lat: 37.7800, lng: -122.4250 });
                   setDistance(620);
                   setIsInside(false);
+                  triggerToast(
+                    "Outside Campus Boundary",
+                    "Off-campus location detected (620m away). Attendance verification locked.",
+                    "warning"
+                  );
                 }}
                 className="flex-1 py-2 rounded-xl bg-[#020203] hover:bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 font-mono"
               >
@@ -223,3 +321,4 @@ export const GeofenceModal: React.FC<GeofenceModalProps> = ({
     </div>
   );
 };
+

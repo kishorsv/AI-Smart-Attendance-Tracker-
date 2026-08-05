@@ -140,9 +140,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      className={`relative shrink-0 bg-[#080809] border-r border-zinc-800/80 transition-all duration-300 flex flex-col justify-between ${
-        isCollapsed ? 'w-20' : 'w-64'
-      } hidden md:flex`}
+      className={`relative shrink-0 bg-[#0A0A0B] border-r border-white/10 transition-all duration-300 ease-in-out flex flex-col justify-between ${
+        isCollapsed ? 'w-[72px]' : 'w-[260px]'
+      } hidden md:flex z-30`}
     >
       {/* Top Collapse Toggle Control */}
       {onToggleCollapse && (
