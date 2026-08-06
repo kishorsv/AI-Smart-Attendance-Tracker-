@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { UserRole, User } from './types';
 import { Sparkles } from 'lucide-react';
 import { initializeStorage, getActiveUser, setActiveUserId, getUsers } from './storage';
@@ -164,15 +165,66 @@ export default function App() {
             
             {/* Dynamic Tab Workspace Main Content (1fr) */}
             <main className="min-w-0 space-y-6">
-              
-              {isLoadingTab ? (
-                <DashboardSkeleton />
-              ) : (
-                <>
-                  {/* TAB: Overview / Dashboard */}
-                  {activeTab === 'overview' && (
-                    <>
-                      {activeUser.role === 'student' && (
+              <AnimatePresence mode="wait">
+                {isLoadingTab ? (
+                  <motion.div
+                    key="skeleton"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                  >
+                    <DashboardSkeleton />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={activeTab}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="space-y-6"
+                  >
+                    {/* TAB: Overview / Dashboard */}
+                    {activeTab === 'overview' && (
+                      <>
+                        {activeUser.role === 'student' && (
+                          <StudentDashboard
+                            user={activeUser}
+                            onOpenQrModal={() => setQrModalMode('student')}
+                            onOpenGeofenceModal={() => setShowGeofenceModal(true)}
+                            onOpenFaceModal={() => setShowFaceModal(true)}
+                            onOpenAiPredictModal={() => setShowAiPredictModal(true)}
+                            onOpenLeaveModal={() => setActiveTab('leaves')}
+                          />
+                        )}
+                        {activeUser.role === 'teacher' && (
+                          <TeacherDashboard
+                            user={activeUser}
+                            onOpenQrModal={() => setQrModalMode('teacher')}
+                            onOpenAiSummaryModal={() => setShowAiPredictModal(true)}
+                          />
+                        )}
+                        {activeUser.role === 'admin' && (
+                          <AdminDashboard
+                            user={activeUser}
+                            onOpenAiSummaryModal={() => setShowAiPredictModal(true)}
+                            onOpenQrModal={() => setQrModalMode('teacher')}
+                          />
+                        )}
+                        {activeUser.role === 'parent' && (
+                          <ParentDashboard user={activeUser} />
+                        )}
+                      </>
+                    )}
+
+                    {/* TAB: Mark Attendance (Student Quick Launch) */}
+                    {activeTab === 'mark' && (
+                      <div className="space-y-6">
+                        <div className="p-6 rounded-[20px] bg-[#0F1117] border border-white/[0.08]">
+                          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest font-mono">Student Verification Station</h2>
+                          <p className="text-xs text-zinc-400 mt-1">Select your preferred check-in method to record attendance</p>
+                        </div>
                         <StudentDashboard
                           user={activeUser}
                           onOpenQrModal={() => setQrModalMode('student')}
@@ -181,125 +233,89 @@ export default function App() {
                           onOpenAiPredictModal={() => setShowAiPredictModal(true)}
                           onOpenLeaveModal={() => setActiveTab('leaves')}
                         />
-                      )}
-                      {activeUser.role === 'teacher' && (
-                        <TeacherDashboard
-                          user={activeUser}
-                          onOpenQrModal={() => setQrModalMode('teacher')}
-                          onOpenAiSummaryModal={() => setShowAiPredictModal(true)}
-                        />
-                      )}
-                      {activeUser.role === 'admin' && (
-                        <AdminDashboard
-                          user={activeUser}
-                          onOpenAiSummaryModal={() => setShowAiPredictModal(true)}
-                          onOpenQrModal={() => setQrModalMode('teacher')}
-                        />
-                      )}
-                      {activeUser.role === 'parent' && (
-                        <ParentDashboard user={activeUser} />
-                      )}
-                    </>
-                  )}
-
-                  {/* TAB: Mark Attendance (Student Quick Launch) */}
-                  {activeTab === 'mark' && (
-                    <div className="space-y-6">
-                      <div className="p-6 rounded-[20px] bg-[#0F1117] border border-white/[0.08]">
-                        <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest font-mono">Student Verification Station</h2>
-                        <p className="text-xs text-zinc-400 mt-1">Select your preferred check-in method to record attendance</p>
                       </div>
-                      <StudentDashboard
+                    )}
+
+                    {/* TAB: QR Generator / Scanner */}
+                    {(activeTab === 'qr-generator' || activeTab === 'quick-mark') && (
+                      <TeacherDashboard
                         user={activeUser}
-                        onOpenQrModal={() => setQrModalMode('student')}
-                        onOpenGeofenceModal={() => setShowGeofenceModal(true)}
-                        onOpenFaceModal={() => setShowFaceModal(true)}
-                        onOpenAiPredictModal={() => setShowAiPredictModal(true)}
-                        onOpenLeaveModal={() => setActiveTab('leaves')}
+                        onOpenQrModal={() => setQrModalMode('teacher')}
+                        onOpenAiSummaryModal={() => setShowAiPredictModal(true)}
                       />
-                    </div>
-                  )}
+                    )}
 
-                  {/* TAB: QR Generator / Scanner */}
-                  {(activeTab === 'qr-generator' || activeTab === 'quick-mark') && (
-                    <TeacherDashboard
-                      user={activeUser}
-                      onOpenQrModal={() => setQrModalMode('teacher')}
-                      onOpenAiSummaryModal={() => setShowAiPredictModal(true)}
-                    />
-                  )}
-
-                  {/* TAB: AI Predictor & Analytics */}
-                  {(activeTab === 'ai-predict' || activeTab === 'ai-analytics' || activeTab === 'risk-watchlist') && (
-                    <div className="space-y-6">
-                      <div className="p-6 rounded-[20px] bg-[#0F1117] border border-white/[0.08] flex items-center justify-between">
-                        <div>
-                          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest font-mono">AI Attendance Analytics & Predictions</h2>
-                          <p className="text-xs text-zinc-400 mt-1">Machine Learning forecasting, absenteeism risk alerts, and target planning</p>
+                    {/* TAB: AI Predictor & Analytics */}
+                    {(activeTab === 'ai-predict' || activeTab === 'ai-analytics' || activeTab === 'risk-watchlist') && (
+                      <div className="space-y-6">
+                        <div className="p-6 rounded-[20px] bg-[#0F1117] border border-white/[0.08] flex items-center justify-between">
+                          <div>
+                            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-widest font-mono">AI Attendance Analytics & Predictions</h2>
+                            <p className="text-xs text-zinc-400 mt-1">Machine Learning forecasting, absenteeism risk alerts, and target planning</p>
+                          </div>
+                          <button
+                            onClick={() => setShowAiPredictModal(true)}
+                            className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-tight transition-colors shadow-md font-mono shrink-0"
+                          >
+                            Run Full AI Report
+                          </button>
                         </div>
-                        <button
-                          onClick={() => setShowAiPredictModal(true)}
-                          className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-tight transition-colors shadow-md font-mono shrink-0"
-                        >
-                          Run Full AI Report
-                        </button>
+                        <AdminDashboard user={activeUser} onOpenAiSummaryModal={() => setShowAiPredictModal(true)} />
                       </div>
-                      <AdminDashboard user={activeUser} onOpenAiSummaryModal={() => setShowAiPredictModal(true)} />
-                    </div>
-                  )}
+                    )}
 
-                  {/* TAB: Calendar & Timeline */}
-                  {activeTab === 'calendar' && (
-                    <AttendanceCalendar user={activeUser} />
-                  )}
+                    {/* TAB: Calendar & Timeline */}
+                    {activeTab === 'calendar' && (
+                      <AttendanceCalendar user={activeUser} />
+                    )}
 
-                  {/* TAB: AI Campus Digital Twin */}
-                  {activeTab === 'campus-map' && (
-                    <CampusDigitalTwin />
-                  )}
+                    {/* TAB: AI Campus Digital Twin */}
+                    {activeTab === 'campus-map' && (
+                      <CampusDigitalTwin />
+                    )}
 
-                  {/* TAB: Attendance Orbit & Time Machine */}
-                  {activeTab === 'attendance-orbit' && (
-                    <AttendanceOrbit user={activeUser} />
-                  )}
+                    {/* TAB: Attendance Orbit & Time Machine */}
+                    {activeTab === 'attendance-orbit' && (
+                      <AttendanceOrbit user={activeUser} />
+                    )}
 
-                  {/* TAB: Gamification & Achievements */}
-                  {activeTab === 'gamification' && (
-                    <GamificationWidget user={activeUser} />
-                  )}
+                    {/* TAB: Gamification & Achievements */}
+                    {activeTab === 'gamification' && (
+                      <GamificationWidget user={activeUser} />
+                    )}
 
-                  {/* TAB: Smart Timetable & Schedule */}
-                  {activeTab === 'timetable' && (
-                    <SmartTimetable />
-                  )}
+                    {/* TAB: Smart Timetable & Schedule */}
+                    {activeTab === 'timetable' && (
+                      <SmartTimetable />
+                    )}
 
-                  {/* TAB: Enterprise Security & Audit Logs */}
-                  {activeTab === 'security' && (
-                    <SecurityAuditLogs />
-                  )}
+                    {/* TAB: Enterprise Security & Audit Logs */}
+                    {activeTab === 'security' && (
+                      <SecurityAuditLogs />
+                    )}
 
-                  {/* TAB: Leave Management */}
-                  {activeTab === 'leaves' && (
-                    <LeaveManagement user={activeUser} />
-                  )}
+                    {/* TAB: Leave Management */}
+                    {activeTab === 'leaves' && (
+                      <LeaveManagement user={activeUser} />
+                    )}
 
-                  {/* TAB: Fee Management */}
-                  {activeTab === 'fees' && (
-                    <FeeManagement user={activeUser} />
-                  )}
+                    {/* TAB: Fee Management */}
+                    {activeTab === 'fees' && (
+                      <FeeManagement user={activeUser} />
+                    )}
 
-                  {/* TAB: Academic Records */}
-                  {activeTab === 'academics' && (
-                    <AcademicRecords user={activeUser} />
-                  )}
+                    {/* TAB: Academic Records */}
+                    {activeTab === 'academics' && (
+                      <AcademicRecords user={activeUser} />
+                    )}
 
-                  {/* TAB: Reports & Exporter */}
-                  {(activeTab === 'reports' || activeTab === 'departments') && (
-                    <ReportsExporter user={activeUser} />
-                  )}
-                </>
-              )}
-
+                    {/* TAB: Reports & Exporter */}
+                    {(activeTab === 'reports' || activeTab === 'departments') && (
+                      <ReportsExporter user={activeUser} />
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </main>
 
             {/* Right Sidebar Column (Width 340px, Profile Card, System Status) */}
